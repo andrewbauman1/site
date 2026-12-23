@@ -1,0 +1,210 @@
+/* Homepage only: the note in the logo's speech bubble, story rings and posts.
+   Colors, type and everything shared with other pages are in new.scss. */
+
+:root {
+  --paper: #fffaf0;
+  --ink: #0d2428;
+  --spring: cubic-bezier(.3, 1.6, .5, 1);
+}
+
+/* ---------- Newest field note, popping out of the logo ---------- */
+body header { overflow: visible; }
+body header, body .logo-container { position: relative; }
+/* The tail stays pinned to the end of the logo's line (--tip) in every state;
+   the typing dots, the small bubble and the open one all start from it. */
+body .logo-container { --tip-x: 5.125rem; --tip-y: 3.875rem; gap: .15rem; min-height: 8rem; }
+body .logo-container .logo { flex: none; }
+.says { margin: 0; height: 8rem; display: grid; grid-template: 8rem / minmax(0, 1fr); align-items: end; flex: 0 1 28.5rem; min-width: 0; }
+.tail { position: absolute; left: var(--tip-x); top: calc(var(--tip-y) - 1.1rem); width: 1.65rem; height: 1.1rem; background: var(--paper); clip-path: polygon(0 100%, 61% 0, 100% 72%); transform-origin: 0 100%; pointer-events: none; }
+.bubble, .dots, .mini, .skin { background: var(--paper); color: var(--ink); filter: drop-shadow(0 8px 14px #0d242838); }
+.dots, .mini { position: absolute; left: calc(var(--tip-x) + 1rem); top: calc(var(--tip-y) - 3.05rem); box-sizing: border-box; height: 2.75rem; padding: 0 .85rem; align-items: center; border-radius: 1.4rem 1.4rem 1.4rem .7rem; }
+.bubble { position: relative; justify-self: start; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; max-width: 100%; min-height: 7.35rem; margin-bottom: .3rem; padding: .75rem 1.1rem .4rem; border-radius: 1.1rem; }
+/* Stands in for the bubble while it changes size (home.js). */
+.skin { display: none; position: absolute; }
+.morphing .skin { display: block; }
+.morphing :is(.bubble, .mini, .dots) { background: none; filter: none; }
+.bubble-text { padding-right: 1.6rem; font: 500 1rem/1.42 var(--serif); overflow-wrap: anywhere; text-wrap: pretty; }
+.bubble-text p { margin: 0; }
+.bubble-text a { color: #8f2e12; }
+.bubble-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; margin-top: .1rem; font: .74rem/1 var(--monospace); }
+.bubble-foot :is(a, button, open-heart) { padding: .55rem 0; font: inherit; color: #2c4a52; text-decoration: none; }
+.bubble-foot :is(a, button, open-heart):hover { color: #8f2e12; text-decoration: underline; }
+.bubble-foot open-heart[count]::after { margin-left: .45em; }
+.bubble-foot .bubble-all { margin-left: auto; }
+
+.dots { display: flex; gap: .35rem; opacity: 0; pointer-events: none; }
+.bubble-tools { position: absolute; top: .3rem; right: .35rem; display: flex; }
+.bubble-tools button { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; padding: 0; border: 0; border-radius: 50%; background: none; color: #2c4a52; cursor: pointer; }
+.bubble-tools button:hover { background: #0d242814; }
+.bubble-tools svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Tucked away: a little message by the logo that says what it is when you point at it. */
+.mini { display: none; border: 0; cursor: pointer; transform-origin: 0 100%; font: .82rem/1 var(--monospace); white-space: nowrap; }
+.mini svg { flex: none; width: 1.15rem; height: 1.15rem; fill: none; stroke: url(#ring); stroke-width: 2.4; stroke-linecap: round; }
+.mini-label { display: grid; grid-template-columns: 0fr; transition: grid-template-columns .35s cubic-bezier(.3, 1.2, .5, 1); }
+.mini-label > span { overflow: hidden; min-width: 0; line-height: 1.5; }
+.mini-label > span::before { content: ''; display: inline-block; width: .6rem; }
+.mini:is(:hover, :focus-visible) .mini-label, .says[data-new] .mini-label { grid-template-columns: 1fr; }
+@media (hover: none) { .mini-label { grid-template-columns: 1fr; } }
+.mini:focus-visible { outline: 3px solid var(--activeColor); outline-offset: 3px; }
+.mini:active svg { scale: .9; }
+.mini .if-new, .says[data-new] .mini .if-seen { display: none; }
+.says[data-new] .mini .if-new { display: inline; }
+.says[data-new] .mini::after { content: ''; position: absolute; top: -.15rem; right: .1rem; width: .8rem; height: .8rem; border: 2px solid var(--paper); border-radius: 50%; background: #E4572E; }
+.says[data-state=mini] .mini { display: flex; }
+.says[data-state=mini] :is(.bubble, .dots) { display: none; }
+.says.settled :is(.bubble, .dots, .tail) { animation: none; }
+
+.dots i { width: .5rem; height: .5rem; border-radius: 50%; background: linear-gradient(135deg, #FF8C6B, #BA5AD3); }
+@media (prefers-reduced-motion: no-preference) {
+  /* The logo draws in (new.scss), types for a moment, then speaks. */
+  .dots { transform-origin: -1rem 3.05rem; animation: say .4s 1s cubic-bezier(.2, 1.3, .4, 1) both, hush .01s 2.35s both; }
+  .tail { animation: say .4s 1s cubic-bezier(.2, 1.3, .4, 1) backwards; }
+  .dots i { animation: type .6s 1.1s ease-in-out 3 alternate; }
+  .dots i:nth-child(2) { animation-delay: 1.25s; }
+  .dots i:nth-child(3) { animation-delay: 1.4s; }
+  .bubble { animation: show .01s 2.35s both; }
+}
+@keyframes show { from { opacity: 0; } }
+@keyframes say { from { opacity: 0; transform: scale(.05); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes upright { from, to { rotate: 0deg; } }
+@keyframes hush { to { opacity: 0; } }
+@keyframes type { to { transform: translateY(-4px); opacity: .5; } }
+
+@media (max-width: 768px) {
+  body header { padding-top: 1.2em; margin-bottom: 1em; }
+  /* No room beside the logo, so the bubble drops out below it. */
+  body .logo-container { display: block; min-height: 0; margin-bottom: 1.3rem; }
+  body .logo-container .logo { width: 5em; margin: 0 0 .5rem; }
+  /* Here the open bubble hangs below the logo, so the tail swings down around its tip. */
+  body .logo-container { --tip-x: 4.55rem; --tip-y: 3.75rem; }
+  .says { height: auto; grid-template-rows: auto; }
+  .bubble { min-height: 0; margin: -.75rem 0 0; }
+  .says[data-state=full] .tail { rotate: 90deg; }
+  .bubble-foot { column-gap: .75rem; }
+}
+
+@media (max-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .tail { animation: say .4s 1s cubic-bezier(.2, 1.3, .4, 1) backwards, upright 1.35s 1s backwards; }
+}
+
+/* ---------- Stories ---------- */
+.ring-paint { position: absolute; }
+.stories {
+  list-style: none; margin: -12px; padding: 12px;
+  display: flex; gap: clamp(.9rem, 2.2vw, 1.9rem); align-items: flex-start;
+  overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 12px;
+}
+.story { flex: 0 0 clamp(80px, 9vw, 104px); min-width: 0; text-align: center; scroll-snap-align: start; }
+.first-place { position: relative; margin-left: clamp(.6rem, 1.6vw, 1.4rem); }
+.first-place::before { content: ''; position: absolute; left: calc(clamp(.9rem, 2.2vw, 1.9rem) * -.5 - clamp(.6rem, 1.6vw, 1.4rem) * .5); top: 12%; height: 48%; border-left: 1px solid var(--textColor); opacity: .3; }
+.ring { position: relative; aspect-ratio: 1; transition: scale .4s var(--spring); }
+.ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ring circle { fill: none; stroke: url(#ring); stroke-width: 5; stroke-linecap: round; }
+.ring img { position: absolute; inset: 8%; width: 84%; height: 84%; margin: 0; border-radius: 50%; object-fit: cover; background: var(--subtleBackgroundColor); }
+.ring .peek { opacity: 0; animation: peek .35s ease forwards; }
+@keyframes peek { to { opacity: 1; } }
+.open { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 50%; padding: 0; background: none; cursor: pointer; outline: 0; }
+.ring:hover { scale: 1.09; }
+.ring:active { scale: .95; }
+.ring:hover svg { animation: spin 5s linear infinite; }
+.ring:hover circle { stroke-dasharray: 21 8.85; }
+.ring.busy svg { animation: spin 1s linear infinite; }
+.ring.busy circle { stroke-dasharray: 21 8.85; }
+@keyframes spin { to { rotate: 360deg; } }
+.ring:focus-within { outline: 3px solid var(--activeColor); outline-offset: 3px; border-radius: 50%; }
+.story-name { display: block; margin-top: .55rem; font-size: .9rem; line-height: 1.25; font-weight: 500; }
+.story-count { font: .75rem/1.4 var(--monospace); color: var(--secondaryTextColor); }
+.fresh .story-name::before { content: ''; display: inline-block; width: .5em; height: .5em; margin-right: .4em; border-radius: 50%; background: #FF8C6B; }
+
+/* open-stories only provides the viewer; its own button lies invisibly over our ring. */
+.ring open-stories { position: absolute; inset: 0; z-index: 2; display: block; text-align: left; }
+.ring open-stories:not(:defined) { opacity: 0; }
+.ring open-stories::part(button) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 50%; background: transparent; color: transparent; cursor: pointer; font-size: 1rem; outline: 0; }
+.ring open-stories::part(dialog):focus { outline: none; }
+.ring open-stories::part(metadata-content), .ring open-stories::part(metadata-summary) { font-family: var(--sansserif); }
+
+/* ---------- Photos ---------- */
+.albums { display: flex; flex-wrap: wrap; gap: .3rem; margin: -.4rem 0 1.1rem -.95rem; }
+.albums button { padding: .65em .95em; border: 0; border-radius: 99px; background: none; color: var(--textColor); font: .85rem/1 var(--monospace); white-space: nowrap; cursor: pointer; }
+.albums button:hover { color: var(--activeColor); }
+.albums [aria-pressed=true] { background: var(--textColor); color: var(--backgroundColor); }
+.albums [aria-pressed=true]:hover { color: var(--backgroundColor); }
+/* Each tile grows in proportion to its shape, so every row ends flush. */
+.wall { display: flex; flex-wrap: wrap; gap: .7rem; }
+/* An album's last row keeps its natural size; the highlights always end on a full row (home.js). */
+.wall[data-album]::after { content: ''; flex: 1000 1 0; }
+.tile { position: relative; flex: calc(var(--r) * 10) 1 calc(var(--r) * 11.4rem); max-width: calc(var(--r) * 19rem); border-radius: 10px; overflow: hidden; background: var(--photoBackground); }
+.tile::before { content: ''; display: block; padding-top: calc(100% / var(--r)); }
+.tile img { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; object-fit: cover; transition: scale .6s cubic-bezier(.2, .8, .2, 1); }
+.tile:hover img { scale: 1.05; }
+
+.viewer { font-family: var(--sansserif); width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #0b1a1df5; color: #f3efe8; overflow: hidden; }
+.viewer::backdrop { background: none; }
+.viewer-strip { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; outline: 0; }
+.viewer figure { flex: 0 0 100%; box-sizing: border-box; height: 100%; margin: 0; padding: 4rem clamp(1rem, 6vw, 6rem) 1.4rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; scroll-snap-align: center; scroll-snap-stop: always; }
+.viewer figure img { min-height: 0; max-width: 100%; max-height: none; height: auto; flex: 0 1 auto; margin: 0; aspect-ratio: var(--r); width: min(100%, (100dvh - 12rem) * var(--r)); object-fit: contain; border-radius: 10px; background: #14292d center / cover; }
+.viewer figcaption { width: min(100%, 44rem); padding: 0; text-align: center; font-size: 1.05rem; line-height: 1.45; }
+.viewer figcaption small { display: block; margin-top: .35rem; font: .8rem/1.4 var(--monospace); color: #b9c9c9; }
+.viewer open-heart.text-open-heart { display: inline-block; padding: .3rem .4rem; font-size: .9rem; }
+.viewer > button { position: absolute; z-index: 1; display: grid; place-items: center; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: #ffffff1f; color: inherit; font: 1.25rem/1 var(--sansserif); cursor: pointer; }
+.viewer > button:hover { background: #ffffff3d; }
+.viewer > button:focus-visible { outline: 3px solid #FF8C6B; outline-offset: 2px; }
+.viewer-close { top: .8rem; right: .8rem; }
+.viewer-previous { left: 1rem; top: calc(50% - 1.5rem); }
+.viewer-next { right: 1rem; top: calc(50% - 1.5rem); }
+.viewer > button[disabled] { opacity: .3; cursor: default; }
+.viewer-count { position: absolute; z-index: 1; top: 1.6rem; left: 1.4rem; font: .85rem/1 var(--monospace); }
+::view-transition-group(photo) { animation-duration: .38s; animation-timing-function: cubic-bezier(.3, .8, .3, 1); }
+
+/* ---------- Posts ---------- */
+/* The signature keeps going, with a loop for every post. */
+.wire { position: relative; }
+.wire-older .nav-label { margin: 0 .6rem 0 0; }
+nav.wire-older { margin-top: 1.8rem; align-items: center; }
+.wire svg { display: block; width: 100%; height: clamp(11rem, 24vw, 18.5rem); overflow: visible; }
+.wire path { fill: none; stroke: url(#ring); stroke-width: 9; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1 1.1; }
+@media (prefers-reduced-motion: no-preference) {
+  html.js .posts:not(.visible) .wire :is(path, li) { stroke-dashoffset: 1.05; opacity: 0; }
+  html.js .visible .wire path { animation: redraw 2.6s .2s cubic-bezier(.45, .05, .4, 1) both; }
+  html.js .visible .wire li { animation: rise .6s both; }
+  .wire li:nth-child(1) { animation-delay: .5s !important; }
+  .wire li:nth-child(2) { animation-delay: 1.1s !important; }
+  .wire li:nth-child(3) { animation-delay: 1.8s !important; }
+}
+@keyframes redraw { from { stroke-dashoffset: 1.05; } to { stroke-dashoffset: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+.wire ol { list-style: none; margin: 0; padding: 0; }
+.wire li { position: absolute; width: 27%; }
+.wire li:nth-child(1) { left: 2%; top: 73%; }
+.wire li:nth-child(2) { left: 36%; top: 4%; }
+.wire li:nth-child(3) { left: 71%; top: 58%; }
+.wire a { color: var(--textColor); text-decoration: none; }
+.wire span { display: block; margin-top: .3rem; font: 500 clamp(1.4rem, 2.5vw, 2rem)/1.12 var(--serif); text-wrap: balance; }
+.wire a:hover span { color: var(--activeColor); }
+.wire time { font: .8rem/1 var(--monospace); color: var(--secondaryTextColor); }
+@media (max-width: 640px) {
+  /* The line runs down the side instead. */
+  .wire { padding-left: 1.6rem; border-left: 7px solid; border-image: linear-gradient(#FFB74D, #FF8C6B 50%, #BA5AD3) 1; }
+  .wire svg { display: none; }
+  .wire li { position: static; width: auto; margin: 0 0 1.5rem; }
+  .wire li:last-child { margin: 0; }
+}
+
+@media (max-width: 768px) {
+  /* Photos: one large and two small. An album is a row to swipe. */
+  .albums { flex-wrap: nowrap; overflow-x: auto; margin: -.4rem -2em 1rem; padding: 0 1.1em; scrollbar-width: none; }
+  .wall:not([data-album]) .tile { max-width: none; flex-basis: 0; }
+  .wall:not([data-album]) .tile:first-child { flex-basis: 100%; }
+  .wall:not([data-album]) .tile:nth-child(n + 4) { display: none; }
+  .wall[data-album] { flex-wrap: nowrap; margin: 0 -2em; padding: 0 2em; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 2em; }
+  .wall[data-album]::after { display: none; }
+  .wall[data-album] .tile { flex: 0 0 calc(var(--r) * 12.5rem); max-width: 78vw; scroll-snap-align: start; }
+  .viewer > :is(.viewer-previous, .viewer-next) { display: none; }
+  .viewer figure { padding: 4rem .8rem 1.2rem; }
+  .stories { margin: -12px -2em; padding: 12px 2em; scroll-padding: 2em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring, .tile img, .mini-label { transition: none; }
+  .ring:hover svg, .ring .peek { animation: none; opacity: 1; }
+}

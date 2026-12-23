@@ -1,0 +1,20 @@
+{%- assign picture = nil -%}
+{%- for url in include.cover.variants -%}{%- if url contains "/thumbnail" -%}{%- assign picture = url -%}{%- endif -%}{%- endfor -%}
+{%- assign picture = picture | default: include.cover.thumbnail -%}
+{%- assign hls = false -%}
+{%- capture peek -%}
+  {%- for story in include.set -%}
+    {%- if story.meta.url contains ".m3u8" -%}{%- assign hls = true -%}{%- endif -%}
+    {%- if story.id == include.cover.id -%}{%- continue -%}{%- endif -%}
+    {%- for url in story.variants -%}{%- if url contains "/thumbnail" -%}{{ url }} {% endif -%}{%- endfor -%}
+  {%- endfor -%}
+{%- endcapture -%}
+<li class="story{{ include.class }}"{% if include.expires %} data-expires="{{ include.expires | strip }}"{% endif %}>
+  <div class="ring">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47.5"/></svg>
+    <img src="{{ picture }}" alt="" width="200" height="200" loading="lazy" decoding="async">
+    <button class="open" type="button" data-src="{{ include.src }}" data-peek="{{ peek | strip | split: " " | slice: 0, 4 | join: " " }}"{% unless include.expires %} data-highlight{% endunless %}{% if hls %} data-hls{% endif %} aria-label="{{ t.open_stories }}: {{ include.name | strip }}"></button>
+  </div>
+  <span class="story-name">{{ include.name | strip }}</span>
+  <span class="story-count">{{ include.count }}</span>
+</li>

@@ -1,0 +1,19 @@
+{%- comment -%}
+  The three newest posts on a line that carries on from the logo's signature.
+  Anything older is listed underneath.
+{%- endcomment -%}
+{%- assign t = site.data.home[include.lang] -%}
+{%- assign posts = site.posts | where: "feature", 1 -%}
+<div class="wire">
+  <svg viewBox="0 0 1120 300" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 215C60 205 120 175 165 120C190 88 178 58 150 60C120 62 118 100 150 116C240 160 380 225 505 190C560 172 560 140 530 138C500 137 495 172 530 186C640 228 780 165 880 100C912 78 905 48 878 50C848 53 850 92 882 104C960 134 1040 130 1120 80"/></svg>
+  <ol>
+    {% for post in posts limit: 3 %}<li><a href="{{ post.url }}"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: t.date }}</time><span>{{ post.title }}</span></a></li>
+    {% endfor %}
+  </ol>
+</div>
+{% if posts.size > 3 %}
+<nav class="links wire-older" aria-label="{{ t.earlier }}"><span class="nav-label">{{ t.earlier }}</span>
+  {% for post in posts offset: 3 %}<a href="{{ post.url }}">{{ post.title }}</a>
+  {% endfor %}
+</nav>
+{% endif %}

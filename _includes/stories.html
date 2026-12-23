@@ -1,56 +1,51 @@
-{% assign categories = "Polaroid,Self,Travel,Plants,Friends,Hobby,Life,ATH" | split: "," %}
-{% assign stories = site.data.stories | sort: "uploaded" | reverse %}
-{% assign new_categories_arr = "" | split: "" | compact %}
-{% for story in stories %}
-  {% if story.meta.tags contains 'Highlight' %}
-    {% for tag in story.meta.tags %}
-      {% assign new_categories_arr = new_categories_arr | concat: story.meta.tags %}
-    {% endfor %}
-  {% endif %}
-{% endfor %}
-{% assign new_categories_arr = new_categories_arr | uniq %}
+{%- comment -%}
+  Story rings. Tags come from stories marked "Highlight"; places go last.
+  Covers can be chosen in _data/home.yml. The viewer itself (open-stories) is
+  only loaded when somebody taps a ring: see assets/home.js.
+{%- endcomment -%}
+{%- assign t = site.data.home[include.lang] -%}
+{%- assign words = site.i18n[include.lang] -%}
+{%- assign themes = "Polaroid,Self,Travel,Plants,Friends,Hobby,Life" | split: "," -%}
+{%- assign places = "ATH,LA,PBI,PHL,BOS" | split: "," -%}
+{%- assign newest_first = site.data.stories | sort: "uploaded" | reverse -%}
+{%- assign highlights = newest_first | where_exp: "s", "s.meta.tags contains 'Highlight'" -%}
+{%- assign tags = "" | split: "" -%}
+{%- for story in highlights -%}{%- assign tags = tags | concat: story.meta.tags -%}{%- endfor -%}
+{%- assign tags = tags | uniq -%}
 
-<div class="stories">
-  {%- assign one_day_ago = "now" | date: "%s" | minus: 86400 -%}
-  {%- assign count_24h = 0 -%}
-
-  {%- for story in site.data.stories -%}
-    {%- assign story_time = story.uploaded | date: "%s" | plus: 0 -%}
-    {%- if story_time >= one_day_ago -%}
-      {%- assign count_24h = count_24h | plus: 1 -%}
-    {%- endif -%}
+{%- assign one_day_ago = "now" | date: "%s" | minus: 86400 -%}
+{%- capture today_expiry -%}
+  {%- for story in newest_first -%}
+    {%- assign uploaded = story.uploaded | date: "%s" | plus: 0 -%}
+    {%- if uploaded >= one_day_ago -%}{{ uploaded | plus: 86400 }} {% endif -%}
   {%- endfor -%}
-  <open-stories src="/stories.json" show-metadata><span>
-    {% if include.lang == "en" %}24h{% else %}{{ site.i18n[include.lang]["24h"] }}{% endif %}
-  </span><span class="count">&times; {{ count_24h }}</open-stories>
+{%- endcapture -%}
+{%- assign today = today_expiry | split: " " -%}
 
-    {% assign excluded_categories = "ATH,LA,PBI,PHL,BOS" | split: "," %}
-
-  <!-- Regular categories (descending order) -->
-  {% for type in new_categories_arr %}
-    {% if excluded_categories contains type %}{% continue %}{% endif %}
-    {% unless categories contains type %}{% continue %}{% endunless %}
-    {% assign c = site.data.stories | where_exp: "s", "s.meta.tags contains type" | where_exp: "s", "s.meta.tags contains 'Highlight'" | size %}
-    <open-stories src="/stories-{{ type | downcase }}.json" show-metadata is-highlight loading="lazy">
-      {% if include.lang == "en" %}{{ type }}{% else %}{{ site.i18n[include.lang][type] }}{% endif %}
-      <span class="count">&times; {{c}}</span></open-stories>
+<svg class="ring-paint" width="0" height="0" aria-hidden="true"><linearGradient id="ring" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FFB74D"/><stop offset=".5" stop-color="#FF8C6B"/><stop offset="1" stop-color="#BA5AD3"/></linearGradient></svg>
+<ul class="stories">
+  {% if today.size > 0 %}
+    {% assign cover = newest_first.first %}
+    {% assign name = words["24h"] | default: "24h" %}
+    {% include story-ring.html class=" fresh" name=name count=today.size src="/stories.json" cover=cover set=nil expires=today_expiry %}
+  {% endif %}
+  {% for tag in tags %}
+    {% unless themes contains tag %}{% continue %}{% endunless %}
+    {% assign set = highlights | where_exp: "s", "s.meta.tags contains tag" %}
+    {% assign cover = set | where: "id", site.data.home.covers[tag] | first | default: set.first %}
+    {% assign name = words[tag] | default: tag %}
+    {% capture src %}/stories-{{ tag | downcase }}.json{% endcapture %}
+    {% include story-ring.html class="" name=name count=set.size src=src cover=cover set=set expires=nil %}
   {% endfor %}
-
-  <div style="display: inline-flex; width: 2px; height: 20px;">
-    <hr style="margin: 0px 0px 0px 0px;">
-  </div>
-    <!-- Special categories (ascending order - adjusted in respective .json feeds) -->
-  {% for type in excluded_categories %}
-    {% assign sorted_stories = site.data.stories | where_exp: "s", "s.meta.tags contains type" | where_exp: "s", "s.meta.tags contains 'Highlight'" | sort: "uploaded" | reverse %}
-    {% assign c = sorted_stories | size %}
-    {% if c > 0 %}
-      <open-stories src="/stories-{{ type | downcase }}.json" show-metadata is-highlight loading="lazy">
-        {% if include.lang == "en" %}{{ type }}{% else %}{{ site.i18n[include.lang][type] }}{% endif %}
-        <span class="count">&times; {{c}}</span></open-stories>
-    {% endif %}
+  {% assign first_place = true %}
+  {% for tag in places %}
+    {% assign set = highlights | where_exp: "s", "s.meta.tags contains tag" %}
+    {% if set.size == 0 %}{% continue %}{% endif %}
+    {% assign cover = set | where: "id", site.data.home.covers[tag] | first | default: set.first %}
+    {% assign name = words[tag] | default: tag %}
+    {% capture src %}/stories-{{ tag | downcase }}.json{% endcapture %}
+    {% if first_place %}{% assign class = " first-place" %}{% assign first_place = false %}{% else %}{% assign class = "" %}{% endif %}
+    {% include story-ring.html class=class name=name count=set.size src=src cover=cover set=set expires=nil %}
   {% endfor %}
-</div>
-
-<noscript>
-  <code>Enable JavaScript to see these, or you can subscribe to the RSS feed to see its content.</code>
-</noscript>
+</ul>
+<noscript><p class="desc">{{ t.no_js_stories }}</p></noscript>

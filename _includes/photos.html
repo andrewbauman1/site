@@ -1,0 +1,28 @@
+{%- comment -%}
+  One set of photos: featured first, then the newest, with albums to filter by.
+  Tapping one opens it right here (assets/home.js); without JavaScript the links
+  go to the photos page.
+{%- endcomment -%}
+{%- assign t = site.data.home[include.lang] -%}
+{%- assign newest = site.data.photos | reverse -%}
+{%- assign featured = newest | where_exp: "p", "p.meta.featured == true" -%}
+{%- assign others = newest | where_exp: "p", "p.meta.featured != true" -%}
+{%- assign photos = featured | concat: others -%}
+{%- assign albums = "" | split: "" -%}
+{%- for photo in photos -%}{%- if photo.meta.albums -%}{%- assign albums = albums | concat: photo.meta.albums -%}{%- endif -%}{%- endfor -%}
+{%- assign albums = albums | uniq | sort -%}
+<div class="albums" role="group" aria-label="{{ t.albums }}" hidden>
+  <button type="button" data-album="" aria-pressed="true">{{ t.highlights }}</button>
+  {% for album in albums %}<button type="button" data-album="{{ album | escape }}" aria-pressed="false">{{ album }}</button>
+  {% endfor %}
+</div>
+<div class="wall">
+  {% for photo in photos %}
+  {%- capture thumb -%}{%- for url in photo.variants -%}{%- if url contains "/thumbnail" -%}{{ url }}{%- endif -%}{%- endfor -%}{%- endcapture -%}
+  {%- capture full -%}{%- for url in photo.variants -%}{%- if url contains "/public" -%}{{ url }}{%- endif -%}{%- endfor -%}{%- endcapture -%}
+  <a class="tile" href="/photos#P{{ photo.id }}" style="--r:{{ photo.meta.ratio }}" data-id="{{ photo.id }}" data-full="{{ full }}" data-albums="{{ photo.meta.albums | join: "|" | escape }}" data-caption="{{ photo.meta.caption | strip_html | escape }}" data-place="{{ photo.meta.location | escape }}" data-date="{{ photo.meta.datetime | default: photo.uploaded | date: t.date }}"{% if forloop.index > 6 %} hidden{% endif %}>
+    <img src="{{ thumb }}" alt="{{ photo.meta.alt | escape }}" loading="lazy" decoding="async">
+  </a>
+  {% endfor %}
+</div>
+<dialog class="viewer" aria-label="{{ t.photos }}" data-close="{{ t.close }}" data-previous="{{ t.previous_photo }}" data-next="{{ t.next_photo }}" data-like="{{ t.like_photo }}"></dialog>

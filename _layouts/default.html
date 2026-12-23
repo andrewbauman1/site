@@ -27,6 +27,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500&family=Schibsted+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=VT323&display=swap" rel="stylesheet">
     <script>document.documentElement.classList.add('js')</script>
     <link href="/assets/new.css?v={{ site.time | date: '%s' }}" rel="stylesheet" type="text/css">
+    {% if page.root %}
+      <link href="/assets/home.css?v={{ site.time | date: '%s' }}" rel="stylesheet" type="text/css">
+    {% endif %}
     {% if page.collection == "posts" %}
       <link href="/assets/syntax.css?v={{ site.time | date: '%s' }}" rel="stylesheet" type="text/css">
     {% endif %}
@@ -106,7 +109,7 @@
     {% endif %}
     {% assign ghost_logo_paths = "about.md,_pages/testimonials.md,_pages/blogroll.md,_pages/pet-projects.md,_pages/now.md,notes.html,albums.html,404.html" | split: "," %}
     {% if page.root == true or page.collection == "posts" or ghost_logo_paths contains page.path %}
-    <img src="/assets/logo.svg" alt="" class="logo-ghost" aria-hidden="true">
+    {% include logo-ghost.html %}
     {% endif %}
     <header>
       <div class="logo-container">
@@ -114,6 +117,7 @@
           <a href="/{% if page.collection == "notes" %}notes{% endif %}" aria-label="Home" class="back-link">&leftarrow;</a>
         {% endif %}
         <img src="/assets/logo.svg" alt="AB Logo" class="logo" />
+        {% if page.root == true %}{% include note-bubble.html lang=lang %}{% endif %}
         {% if page.root != true %}
           <span class="font">Andrew Bauman</span>
         {% endif %}
@@ -196,7 +200,9 @@
       (function () {
         var el = document.getElementById('visits');
         if (!el) return;
-        fetch('https://visit-counter.andrewbauman001.workers.dev/hit?id=visits')
+        // Previews on your own computer read the number without adding to it.
+        var action = ['localhost', '127.0.0.1'].includes(location.hostname) ? 'count' : 'hit';
+        fetch('https://visit-counter.andrewbauman001.workers.dev/' + action + '?id=visits')
           .then(function (r) { return r.json(); })
           .then(function (data) {
             var digits = String(data.value).padStart(6, '0');
@@ -208,45 +214,8 @@
     {% endif %}
 
     {% if page.root %}
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-    <script>
-      // Intercept video element creation to add HLS support before open-stories tries to play
-      (function() {
-        const originalCreateElement = document.createElement.bind(document);
-        document.createElement = function(tagName) {
-          const element = originalCreateElement(tagName);
-
-          if (tagName.toLowerCase() === 'video') {
-            // Intercept src setter
-            const originalSrcDescriptor = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src');
-            Object.defineProperty(element, 'src', {
-              get: function() {
-                return originalSrcDescriptor.get.call(this);
-              },
-              set: function(value) {
-                if (value && value.includes('.m3u8') && Hls.isSupported() && !this.dataset.hlsAttached) {
-                  console.log('Intercepting HLS video:', value);
-                  this.dataset.hlsAttached = 'true';
-                  const hls = new Hls({
-                    debug: true,
-                    enableWorker: true,
-                  });
-                  hls.loadSource(value);
-                  hls.attachMedia(this);
-                  this._hls = hls;
-                  return; // Don't set src, hls.js handles it
-                }
-                originalSrcDescriptor.set.call(this, value);
-              }
-            });
-          }
-
-          return element;
-        };
-      })();
-    </script>
     <script type="module" src="/assets/root.js?v={{ site.time | date: '%s' }}"></script>
-    <script type="module" src="https://unpkg.com/open-stories-element@latest"></script>
+    <script type="module" src="/assets/home.js?v={{ site.time | date: '%s' }}"></script>
     <script>
       // Homepage section reveal-on-scroll + scroll progress bar
       (function () {

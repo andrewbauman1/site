@@ -1,0 +1,55 @@
+# Wording and settings for the homepage pieces shared by index.html and index-es.html.
+en-US:
+  latest_note: Latest field note
+  last_note: Latest note
+  new_note: New note
+  hide_note: Tuck the note away
+  all_notes: All notes
+  photos: Photos
+  albums: Albums
+  highlights: Highlights
+  close: Close
+  previous_photo: Previous photo
+  next_photo: Next photo
+  like_photo: Like this photo
+  earlier: Earlier
+  like: Like?
+  liked: Liked ♥︎
+  like_label: Like this note
+  share: Share
+  open_stories: Open stories
+  no_js_stories: Enable JavaScript to watch these, or subscribe to the RSS feed.
+  date: "%b %-d, %Y"
+es-ES:
+  latest_note: Última nota suelta
+  last_note: Última nota
+  new_note: Nota nueva
+  hide_note: Ocultar la nota
+  all_notes: Todas las notas
+  photos: Fotos
+  albums: Álbumes
+  highlights: Destacadas
+  close: Cerrar
+  previous_photo: Foto anterior
+  next_photo: Foto siguiente
+  like_photo: Me gusta esta foto
+  earlier: Anteriores
+  like: ¿Te gusta?
+  liked: Me gusta ♥︎
+  like_label: Me gusta esta nota
+  share: Compartir
+  open_stories: Abrir historias
+  no_js_stories: Activa JavaScript para verlas, o suscríbete al RSS.
+  date: "%Y/%m/%d"
+
+# Cover picture for each story ring: a story id from _data/stories.json.
+# A tag that isn't listed (or whose story is gone) uses its newest story.
+covers:
+  Life: 0de21686-b418-4fec-a686-b9daadb45000
+  Travel: dd51d76e-fcb9-44a1-4f45-5b5990443700
+  Polaroid: a85ab5e6-e4e0-4043-8f31-cc89e4e01700
+  Plants: 2962af77-f490-44a5-bdfa-10206ee7f800
+  ATH: cad4883c-e848-472a-925e-69aba8270e00
+  LA: fac7f842-3591-4b7b-c5b9-44bd66e24500
+  PBI: 62f60bac-1096-4e7f-5f76-cc71c40bb000
+  PHL: a5294b48-bae5-4284-67c7-fc2ab05e1b00

@@ -3,10 +3,10 @@ title: Andrew Bauman
 layout: default
 root: true
 has_open_heart: true
-description: Senior Project Manager who bridges business and technology, sharing field notes, photos, and projects.
+description: Andrew Bauman is a project manager in Boston who builds tools, untangles data and helps people get comfortable with AI. Field notes, photos and projects.
 ---
 <p class="lede">
-  Senior Project Manager who bridges business and technology, and writes the code to back it up. Currently automating my personal life and pretending that's a normal thing to do.
+  Senior Project Manager who bridges business and technology, and writes the code to back it up. Currently building tools that handle the boring parts, at work and at home.
 </p>
 <!-- <p class="lede">
   Based in Boston, Massachusetts<span class="time" data-timestamp-text=", (where it's currently {time})"></span>, raised in New York, and often somewhere in between.
@@ -47,67 +47,20 @@ description: Senior Project Manager who bridges business and technology, sharing
   </nav>
 </div>
 
-<section class="section notes-section">
-  <div class="section-head">
-    <h2>Field Notes</h2>
-    <a href="/notes" class="styled-link">Recent notes</a> <a href="/notes.xml" class="styled-link">RSS</a>
-  </div>
-  {% assign note = site.notes | last %}
-  <div class="note field-note" style="margin-top: 0.5em;">
-    <div class="general-actions">
-      <h2 class="text">
-        <a href="{{ note.url }}" class="monospace field-note-date">{{ note.date | date: "%b %e, %Y" }}</a>
-      </h2>
-      <button type="button" class="share-button monospace" data-share-url="{{ note.url }}" hidden>Share</button>
-      <open-heart class="text-open-heart monospace field-note-like" href="https://openheart.andrewbauman001.workers.dev/?id={{ note.url }}" emoji="❤️" aria-labelledby="like-prompt">
-        <span class="on">Liked ♥︎.</span><span class="off">Like?</span>
-      </open-heart>
-    </div>
-    <div class="note-content" lang="{{ note.lang }}">{{ note.content | markdownify }}</div>
-    <div class="note-tags">
-      {% for tag in note.tags %}
-        <span class="note-tag" data-tag="{{ tag }}">{{ tag }}</span>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-
-<section class="section">
+<section class="section stories-section">
   <div class="section-head">
     <h2>Stories</h2>
     <a href="/stories.xml" class="styled-link">RSS</a> <a href="https://github.com/dddddddddzzzz/OpenStories" class="styled-link">What are these?</a>
   </div>
-  {% include stories.html lang="en" %}
+  {% include stories.html lang="en-US" %}
 </section>
 
 <section class="section photos-section">
   <div class="section-head">
     <h2>Photos</h2>
-    <a href="/albums" class="styled-link">Browse albums</a> <a href="/photos" class="styled-link">All photos</a> <a href="/photos.xml" class="styled-link">RSS</a>
+    <a href="/photos" class="styled-link">All photos</a> <a href="/photos.xml" class="styled-link">RSS</a>
   </div>
-
-  <h3 class="monospace">Featured</h3>
-  <div class="photos">
-  {% assign featured_photos = site.data.photos | where_exp: "photo", "photo.meta.featured == true" %}
-  {% for photo in featured_photos %}
-    {% capture image_url %}{% for url in photo.variants %}{% if url contains "/thumbnail" %}{{ url }}{% endif %}{% endfor %}{% endcapture %}
-    <a href="/photos#P{{ photo.id }}" class="image-link">
-      <img src="{{ image_url }}" height="200" alt="{{ photo.meta.alt }}" loading="lazy" style="aspect-ratio: {{ photo.meta.ratio }};">
-    </a>
-  {% endfor %}
-  </div>
-
-  <h3 class="monospace">Most Recent</h3>
-  <div class="photos">
-  {% assign recent_photos = site.data.photos | reverse | slice: 0, 7 %}
-  {% for photo in recent_photos %}
-    {% capture image_url %}{% for url in photo.variants %}{% if url contains "/thumbnail" %}{{ url }}{% endif %}{% endfor %}{% endcapture %}
-    <a href="/photos#P{{ photo.id }}" class="image-link">
-      <img src="{{ image_url }}" height="200" alt="{{ photo.meta.alt }}" loading="lazy" style="aspect-ratio: {{ photo.meta.ratio }};">
-    </a>
-  {% endfor %}
-  </div>
-
+  {% include photos.html lang="en-US" %}
 </section>
 
 <section class="section posts">
@@ -115,11 +68,5 @@ description: Senior Project Manager who bridges business and technology, sharing
     <h2>Recent posts</h2>
     <a href="/feed.xml" class="styled-link">RSS</a>
   </div>
-  <ul aria-label="posts" class="terminal">
-  {% assign posts = site.posts | where: "feature", 1 %}
-  {% for post in posts %}
-    <li class="line"><a href="{{ post.url }}">{{ post.title }}</a>
-      <time class="monospace" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %e, %Y" }}</time></li>
-  {% endfor %}
-  </ul>
+  {% include posts.html lang="en-US" %}
 </section>

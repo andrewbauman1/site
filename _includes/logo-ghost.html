@@ -1,0 +1,6 @@
+{%- comment -%} The big faint logo behind the page. It writes itself, then (on the homepage) light runs along it. {%- endcomment -%}
+<svg class="logo-ghost" viewBox="80 320 1950 1450" aria-hidden="true">
+  <defs>{% include mark-gradient.html id="ghost" %}</defs>
+  {% include mark-path.html class="ghost-line" %}
+  {% if page.root %}{% for i in (1..12) %}<g style="--len:{{ i | times: 0.022 }}">{% include mark-path.html class="ghost-light" %}</g>{% endfor %}{% endif %}
+</svg>

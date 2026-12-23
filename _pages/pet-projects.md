@@ -9,7 +9,7 @@ A collection of personal projects and experiments I've built over the years. I h
 
 <ul class="notes pet-projects">
 
-<li class="note">
+<li class="note" id="homelab-setup">
 <div class="general-actions">
 <h2 class="text">Homelab Setup</h2>
 </div>
@@ -19,7 +19,7 @@ A collection of personal projects and experiments I've built over the years. I h
 </div>
 </li>
 
-<li class="note">
+<li class="note" id="apple-ii-archive">
 <div class="general-actions">
 <h2 class="text">Apple II Archive</h2>
 </div>
@@ -30,7 +30,7 @@ A collection of personal projects and experiments I've built over the years. I h
 </div>
 </li>
 
-<li class="note">
+<li class="note" id="knowledge-management-system">
 <div class="general-actions">
 <h2 class="text">Knowledge Management System</h2>
 </div>
@@ -41,7 +41,7 @@ A collection of personal projects and experiments I've built over the years. I h
 </div>
 </li>
 
-<li class="note">
+<li class="note" id="personal-crm">
 <div class="general-actions">
 <h2 class="text">Personal CRM</h2>
 </div>

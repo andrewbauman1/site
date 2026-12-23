@@ -1,0 +1,43 @@
+{%- comment -%}
+  The newest field note, popping out of the logo at the top of the homepage.
+  It can be tucked away by the logo (data-state="mini"). That is remembered, and
+  a newer note then shows up as a marker (data-new) rather than popping open.
+{%- endcomment -%}
+{%- assign t = site.data.home[include.lang] -%}
+{%- assign note = site.notes | last -%}
+{%- assign note_html = note.content | markdownify -%}
+{%- assign note_text = note_html | strip_html | normalize_whitespace -%}
+{%- assign shorten = false -%}
+{%- if note_text.size > 220 or note_html contains "<img" or note_html contains "<video" -%}{%- assign shorten = true -%}{%- endif -%}
+<section class="says" aria-label="{{ t.latest_note }}" data-note="{{ note.url }}" data-state="full">
+  <div class="skin" aria-hidden="true"></div>
+  <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  <button class="mini" type="button" aria-expanded="false">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10.01h16M2 15h9"/></svg>
+    <span class="mini-label"><span><span class="if-seen">{{ t.last_note }}</span><span class="if-new">{{ t.new_note }}</span></span></span>
+  </button>
+  <div class="bubble">
+    <div class="bubble-text" lang="{{ note.lang }}">{% if shorten %}<p>{{ note_text | truncate: 220, "…" }}</p>{% else %}{{ note_html }}{% endif %}</div>
+    <div class="bubble-foot">
+      <a href="{{ note.url }}"><time datetime="{{ note.date | date_to_xmlschema }}">{{ note.date | date: t.date }}</time></a>
+      <open-heart class="text-open-heart" href="https://openheart.andrewbauman001.workers.dev/?id={{ note.url }}" emoji="❤️" aria-label="{{ t.like_label }}"><span class="on">{{ t.liked }}</span><span class="off">{{ t.like }}</span></open-heart>
+      <button type="button" class="share-button" data-share-url="{{ note.url }}" hidden>{{ t.share }}</button>
+      <a class="bubble-all" href="/notes">{{ t.all_notes }}</a>
+    </div>
+    <div class="bubble-tools" hidden>
+      <button class="bubble-less" type="button" aria-label="{{ t.hide_note }}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9"/></svg></button>
+    </div>
+  </div>
+  <div class="tail" aria-hidden="true"></div>
+</section>
+<script>
+(function (says) {
+  try {
+    var tucked = localStorage.noteTucked;
+    if (!tucked) return;
+    says.dataset.state = 'mini';
+    says.classList.add('settled');
+    if (tucked !== says.dataset.note) says.dataset.new = '';
+  } catch (e) {}
+})(document.querySelector('.says'));
+</script>
